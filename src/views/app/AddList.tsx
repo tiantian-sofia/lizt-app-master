@@ -98,33 +98,36 @@ const styles = StyleSheet.create({
   },
 });
 
-const defaultImages = [
-  {
-    uri: defaultImageUri,
-    title: 'General',
-  },
-  {
-    uri: Image.resolveAssetSource(CatsImage)?.uri,
-    title: 'Gatitos',
-  },
-  {
-    uri: Image.resolveAssetSource(DogsImage)?.uri,
-    title: 'Perritos',
-  },
-  {
-    uri: Image.resolveAssetSource(ShoppingImage)?.uri,
-    title: 'Viaje',
-  },
-  {
-    uri: Image.resolveAssetSource(TravelImage)?.uri,
-    title: 'Compras',
-  },
-];
+function getDefaultImages(t: (key: string) => string) {
+  return [
+    {
+      uri: defaultImageUri,
+      title: t('addListScreen.imageGeneral'),
+    },
+    {
+      uri: Image.resolveAssetSource(CatsImage)?.uri,
+      title: t('addListScreen.imageCats'),
+    },
+    {
+      uri: Image.resolveAssetSource(DogsImage)?.uri,
+      title: t('addListScreen.imageDogs'),
+    },
+    {
+      uri: Image.resolveAssetSource(TravelImage)?.uri,
+      title: t('addListScreen.imageTravel'),
+    },
+    {
+      uri: Image.resolveAssetSource(ShoppingImage)?.uri,
+      title: t('addListScreen.imageShopping'),
+    },
+  ];
+}
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'AddList'>;
 
 export default function AddList({route}: Props) {
   const {t} = useTranslation();
+  const defaultImages = getDefaultImages(t);
   const navigation = useNavigation<AddListScreenNavigationProp>();
   const {editing, id} = route.params as {editing: boolean; id: string};
   const dispatch = useDispatch();

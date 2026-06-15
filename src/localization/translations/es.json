@@ -50,7 +50,12 @@
         "newList": "Nueva lista",
         "selectImage": "Selecionar Imagen",
         "addFromGallery": "Aregar de la galería",
-        "createList": "Crear Lista"
+        "createList": "Crear Lista",
+        "imageGeneral": "General",
+        "imageCats": "Gatitos",
+        "imageDogs": "Perritos",
+        "imageTravel": "Viaje",
+        "imageShopping": "Compras"
     },
     "addItemModal": {
         "title": "Agregar Tarea",

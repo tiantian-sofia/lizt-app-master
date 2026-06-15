@@ -1,5 +1,5 @@
 {
-    "homeScreen" : {
+    "homeScreen": {
         "homeTitle": "My Lists",
         "addNewListTitle": "Add new list",
         "addListTitle": "Add list",
@@ -38,14 +38,19 @@
     "detailsScreen": {
         "suggest": "Suggestions",
         "create": "Create",
-         "editList": "Edit List"
+        "editList": "Edit List"
     },
     "addListScreen": {
         "title": "Title",
         "newList": "New list",
         "selectImage": "Select image",
         "addFromGallery": "Add from gallery",
-        "createList": "Create List"
+        "createList": "Create List",
+        "imageGeneral": "General",
+        "imageCats": "Kittens",
+        "imageDogs": "Puppies",
+        "imageTravel": "Travel",
+        "imageShopping": "Shopping"
     },
     "addItemModal": {
         "title": "Add Task",
