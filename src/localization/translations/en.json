@@ -93,6 +93,16 @@
         "darkMode": "Dark mode",
         "lightMode": "Light mode",
         "switchSpanish": "Switch to spanish",
-        "bugReport": "Report a bug"
+        "bugReport": "Report a bug",
+        "exportData": "Export data",
+        "importData": "Import data",
+        "exportSuccess": "Data exported successfully",
+        "exportError": "Failed to export data",
+        "importSuccess": "Data imported successfully",
+        "importError": "Failed to import data",
+        "importInvalidFile": "The selected file is not a valid Lizt backup",
+        "importConfirmTitle": "Import data",
+        "importConfirmMessage": "This will replace all your current lists and reminders. Are you sure you want to continue?",
+        "confirm": "Import"
     }
 }

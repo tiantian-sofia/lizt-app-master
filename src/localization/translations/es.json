@@ -94,6 +94,16 @@
         "darkMode": "Modo oscuro",
         "lightMode": "Modo claro",
         "switchSpanish": "Cambiar a inglés",
-        "bugReport": "Reportar un error"
+        "bugReport": "Reportar un error",
+        "exportData": "Exportar datos",
+        "importData": "Importar datos",
+        "exportSuccess": "Datos exportados correctamente",
+        "exportError": "Error al exportar los datos",
+        "importSuccess": "Datos importados correctamente",
+        "importError": "Error al importar los datos",
+        "importInvalidFile": "El archivo seleccionado no es una copia de seguridad válida de Lizt",
+        "importConfirmTitle": "Importar datos",
+        "importConfirmMessage": "Esto reemplazará todas tus listas y recordatorios actuales. ¿Estás seguro de que deseas continuar?",
+        "confirm": "Importar"
     }
 }

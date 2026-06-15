@@ -69,11 +69,22 @@ const reminderSlice = createSlice({
         .then(() => console.log('all removed'))
         .catch(err => console.log({err}));
     },
+    importReminders: (
+      state,
+      action: PayloadAction<{reminders: Reminder[]}>,
+    ) => {
+      state.reminders = action.payload.reminders;
+    },
   },
 });
 
-export const {addReminder, removeReminder, updateReminder, removeAll} =
-  reminderSlice.actions;
+export const {
+  addReminder,
+  removeReminder,
+  updateReminder,
+  removeAll,
+  importReminders,
+} = reminderSlice.actions;
 
 export const selectReminders = (state: SliceState) =>
   state.reminderState.reminders;
