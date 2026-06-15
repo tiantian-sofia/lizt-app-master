@@ -18,7 +18,7 @@ import FastImage from 'react-native-fast-image';
 import DefaultImage from '../assets/default.jpg';
 import {selectTheme} from '../redux/slices/app.slice';
 import {colors} from '../theme';
-import {getPendingItemsMainList} from '../utils/items.utils';
+import {getPendingItemsMainList, getMainListProgress} from '../utils/items.utils';
 import {useTranslation} from 'react-i18next';
 
 const defaultImageUri = Image.resolveAssetSource(DefaultImage)?.uri;
@@ -45,6 +45,9 @@ export default function RenderList({
   const dispatch = useDispatch();
   const currentTheme = useSelector(selectTheme);
   const navigation = useNavigation<HomeScreenNavigationProp>();
+  const {percent: listPercent} = getMainListProgress(list.items);
+  const isListComplete = listPercent === 100 && list.items.length > 0;
+  const progressColor = isListComplete ? '#2c9045' : colors[currentTheme].button;
   const styles = StyleSheet.create({
     mainContainer: {
       flexDirection: 'row',
@@ -121,6 +124,25 @@ export default function RenderList({
       borderRadius: radiusSize,
       borderWidth: 1,
       borderColor: colors[currentTheme].button,
+    },
+    progressBarContainer: {
+      height: 4,
+      backgroundColor: colors[currentTheme].input,
+      borderRadius: 2,
+      marginTop: 4,
+      overflow: 'hidden',
+      width: '100%',
+    },
+    progressBarFill: {
+      height: '100%',
+      borderRadius: 2,
+      backgroundColor: progressColor,
+    },
+    percentText: {
+      fontSize: 11,
+      color: progressColor,
+      marginTop: 2,
+      fontWeight: '600',
     },
   });
 
@@ -206,6 +228,22 @@ export default function RenderList({
                     ? t('common.pendings')
                     : t('common.pending')
                 }`}</Text>
+                {list.items.length > 0 && (
+                  <>
+                    <View style={styles.progressBarContainer}>
+                      <View
+                        style={[
+                          styles.progressBarFill,
+                          {width: `${listPercent}%`},
+                        ]}
+                      />
+                    </View>
+                    <Text style={styles.percentText}>
+                      {`${listPercent}%`}
+                      {isListComplete ? ` ✓` : ''}
+                    </Text>
+                  </>
+                )}
               </View>
               <Icon
                 name="chevron-right"

@@ -4,7 +4,7 @@ import {StyleSheet} from 'react-native';
 import Icon from '@react-native-vector-icons/feather';
 import Text from './Text';
 import {Item, List} from '../redux/slices/list.slice';
-import {getPendingItems} from '../utils/items.utils';
+import {getPendingItems, getCategoryProgress} from '../utils/items.utils';
 import RenderItemList from './RenderItemList';
 import {colors} from '../theme';
 import {useDispatch, useSelector} from 'react-redux';
@@ -41,6 +41,9 @@ export default function RenderCategory({
   const [showItems, setShowItems] = useState(false);
   const currentTheme = useSelector(selectTheme);
   const swipeRef = useRef<Swipeable | null>(null);
+  const {percent: categoryPercent} = getCategoryProgress(item.items);
+  const isCategoryComplete = categoryPercent === 100 && item.items.length > 0;
+  const progressColor = isCategoryComplete ? '#2c9045' : colors[currentTheme].button;
   const styles = StyleSheet.create({
     noItem: {
       paddingBottom: 10,
@@ -124,6 +127,25 @@ export default function RenderCategory({
       height: height * 0.4,
       justifyContent: 'center',
       alignItems: 'center',
+    },
+    progressBarContainer: {
+      height: 4,
+      backgroundColor: colors[currentTheme].input,
+      borderRadius: 2,
+      marginTop: 4,
+      overflow: 'hidden',
+      width: '100%',
+    },
+    progressBarFill: {
+      height: '100%',
+      borderRadius: 2,
+      backgroundColor: progressColor,
+    },
+    percentText: {
+      fontSize: 11,
+      color: progressColor,
+      marginTop: 2,
+      fontWeight: '600',
     },
   });
 
@@ -213,11 +235,27 @@ export default function RenderCategory({
               </View>
               <View style={styles.titleContainer}>
                 <Text size="large">{item.emoji}</Text>
-                <View>
+                <View style={{flex: 1}}>
                   <Text bold>{item.title}</Text>
                   <Text size="small">
                     {`${getPendingItems(item.items)} ${t('common.pendings')}`}
                   </Text>
+                  {item.items.length > 0 && (
+                    <>
+                      <View style={styles.progressBarContainer}>
+                        <View
+                          style={[
+                            styles.progressBarFill,
+                            {width: `${categoryPercent}%`},
+                          ]}
+                        />
+                      </View>
+                      <Text style={styles.percentText}>
+                        {`${categoryPercent}%`}
+                        {isCategoryComplete ? ` ✓` : ''}
+                      </Text>
+                    </>
+                  )}
                 </View>
               </View>
             </View>
