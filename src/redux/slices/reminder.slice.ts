@@ -60,8 +60,43 @@ const reminderSlice = createSlice({
           .catch(e => console.log('error ', e));
       }
     },
-    updateReminder: () => {
-      // TODO
+    updateReminder: (
+      state,
+      action: PayloadAction<{item: Reminder; notificationTitle: string}>,
+    ) => {
+      const index = state.reminders.findIndex(
+        el => el.id === action.payload.item.id,
+      );
+      if (index !== -1) {
+        state.reminders[index] = action.payload.item;
+        removeNotification(action.payload.item.id || '')
+          .then(() =>
+            addNotification(
+              action.payload.notificationTitle,
+              action.payload.item,
+            ),
+          )
+          .then(() => console.log('notification updated'))
+          .catch(e => console.log('error ', e));
+      }
+    },
+    removeExpired: state => {
+      const now = new Date();
+      const expired = state.reminders.filter(
+        el =>
+          new Date(el.date) < now &&
+          (el.freq === undefined || el.freq === RepeatFrequency.NONE),
+      );
+      expired.forEach(el => {
+        removeNotification(el.id || '').catch(e => console.log('error ', e));
+      });
+      state.reminders = state.reminders.filter(
+        el =>
+          !(
+            new Date(el.date) < now &&
+            (el.freq === undefined || el.freq === RepeatFrequency.NONE)
+          ),
+      );
     },
     removeAll: state => {
       state.reminders = [];
@@ -72,8 +107,13 @@ const reminderSlice = createSlice({
   },
 });
 
-export const {addReminder, removeReminder, updateReminder, removeAll} =
-  reminderSlice.actions;
+export const {
+  addReminder,
+  removeReminder,
+  updateReminder,
+  removeAll,
+  removeExpired,
+} = reminderSlice.actions;
 
 export const selectReminders = (state: SliceState) =>
   state.reminderState.reminders;

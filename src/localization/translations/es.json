@@ -16,7 +16,11 @@
         "addReminder": "Crear",
         "addNewReminderTitle": "Agregar nuevo recordatorio",
         "noItems": "No tienes recordatorios creados",
-         "deleteAll": "Eliminar todo"
+        "deleteAll": "Eliminar todo",
+        "cleanExpired": "Limpiar vencidos",
+        "cleanExpiredConfirm": "¿Deseas eliminar todos los recordatorios vencidos?",
+        "editReminder": "Editar recordatorio",
+        "expired": "Vencido"
     },
     "addReminderScreen": {
         "title": "Título",

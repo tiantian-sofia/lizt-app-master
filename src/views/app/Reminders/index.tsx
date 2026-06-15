@@ -12,6 +12,7 @@ import {useDispatch, useSelector} from 'react-redux';
 import {
   Reminder,
   removeAll,
+  removeExpired,
   removeReminder,
   selectReminders,
 } from '../../../redux/slices/reminder.slice';
@@ -81,6 +82,22 @@ export default function Reminders({route}: Props) {
     ]);
   }
 
+  function cleanExpiredAction() {
+    Alert.alert(t('common.attention'), t('remindersScreen.cleanExpiredConfirm'), [
+      {
+        text: t('common.cancel'),
+        onPress: () => {},
+        style: 'cancel',
+      },
+      {
+        text: t('common.delete'),
+        onPress: () => {
+          dispatch(removeExpired());
+        },
+      },
+    ]);
+  }
+
   React.useEffect(() => {
     if (itemId) {
       setVisible(true);
@@ -131,6 +148,12 @@ export default function Reminders({route}: Props) {
             onPress={() => removeAllAction()}
             iconName="notification-clear-all">
             <>{' ' + t('remindersScreen.deleteAll')}</>
+          </Button>
+          <Button
+            small
+            onPress={() => cleanExpiredAction()}
+            iconName="clock-outline">
+            <>{' ' + t('remindersScreen.cleanExpired')}</>
           </Button>
           <Button small onPress={() => addReminder()} iconName="plus-circle">
             <>{' ' + t('remindersScreen.addReminder')}</>

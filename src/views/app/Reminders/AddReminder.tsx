@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {StyleSheet, View, Alert, Platform} from 'react-native';
 import Container from '../../../components/Container';
 import TextField from '../../../components/TextField';
@@ -15,6 +15,7 @@ import {useTranslation} from 'react-i18next';
 import {
   selectReminders,
   addReminder,
+  updateReminder,
   Reminder,
 } from '../../../redux/slices/reminder.slice';
 import Text from '../../../components/Text';
@@ -114,6 +115,18 @@ export default function AddReminder({route}: Props) {
   const currentList = useSelector(selectReminders);
   const editItem = currentList.filter(el => el.id === id)[0];
 
+  useEffect(() => {
+    if (editing && editItem) {
+      setTitle(editItem.title);
+      const editDate = new Date(editItem.date);
+      setDate(editDate);
+      setTime(editDate);
+      if (editItem.freq !== undefined) {
+        setFreq(editItem.freq);
+      }
+    }
+  }, [editing, editItem]);
+
   const saveAction = () => {
     const finalDate = new Date(date);
     finalDate?.setHours(time?.getHours() || 0);
@@ -129,16 +142,26 @@ export default function AddReminder({route}: Props) {
     }
 
     const newReminder: Reminder = {
+      ...(editing && id ? {id} : {}),
       title,
       date: finalDate?.toString() ?? '',
       freq,
     };
-    dispatch(
-      addReminder({
-        notificationTitle: t('addReminderScreen.notificationTitle'),
-        item: newReminder,
-      }),
-    );
+    if (editing && id) {
+      dispatch(
+        updateReminder({
+          notificationTitle: t('addReminderScreen.notificationTitle'),
+          item: newReminder,
+        }),
+      );
+    } else {
+      dispatch(
+        addReminder({
+          notificationTitle: t('addReminderScreen.notificationTitle'),
+          item: newReminder,
+        }),
+      );
+    }
     navigation.navigate('Reminders', {isTab: true});
   };
 
@@ -148,7 +171,7 @@ export default function AddReminder({route}: Props) {
         <TextField
           onChange={setTitle}
           label={t('addListScreen.title')}
-          value={editing ? editItem?.title : title}
+          value={title}
           placeholder={t('addReminderScreen.newReminder')}
         />
       </View>

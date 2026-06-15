@@ -20,6 +20,8 @@ import {
 import Icon from '@react-native-vector-icons/material-icons';
 import {ScrollView} from 'react-native-gesture-handler';
 import {useTranslation} from 'react-i18next';
+import {useNavigation} from '@react-navigation/native';
+import {HomeScreenNavigationProp} from '../../navigation/App';
 
 interface Props {
   visible: boolean;
@@ -33,6 +35,7 @@ export default function ReminderModal({visible, setVisible, itemId}: Props) {
   const {width, height} = useWindowDimensions();
   const currentTheme = useSelector(selectTheme);
   const dispatch = useDispatch();
+  const navigation = useNavigation<HomeScreenNavigationProp>();
 
   const styles = StyleSheet.create({
     modalContainer: {
@@ -108,6 +111,14 @@ export default function ReminderModal({visible, setVisible, itemId}: Props) {
       },
     ]);
   };
+  const handleEdit = () => {
+    setVisible(false);
+    navigation.navigate('AddReminder', {
+      editing: true,
+      id: itemId,
+      windowTitle: t('remindersScreen.editReminder'),
+    });
+  };
   const reminder = useMemo(() => {
     return currentList.find(el => el.id === itemId);
   }, [currentList, itemId]);
@@ -142,6 +153,9 @@ export default function ReminderModal({visible, setVisible, itemId}: Props) {
           <View style={styles.buttonsContainer}>
             <TouchableOpacity onPress={() => setVisible(false)}>
               <Text color={colors[currentTheme].text}>{t('common.close')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={handleEdit}>
+              <Text color={colors[currentTheme].text}>{t('common.edit')}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => deleteListAction()}>
               <Text color={colors[currentTheme].text}>
