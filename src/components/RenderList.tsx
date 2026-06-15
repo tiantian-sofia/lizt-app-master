@@ -18,8 +18,9 @@ import FastImage from 'react-native-fast-image';
 import DefaultImage from '../assets/default.jpg';
 import {selectTheme} from '../redux/slices/app.slice';
 import {colors} from '../theme';
-import {getPendingItemsMainList} from '../utils/items.utils';
+import {getPendingItemsMainList, getProgressItemsMainList} from '../utils/items.utils';
 import {useTranslation} from 'react-i18next';
+import ProgressBar from './ProgressBar';
 
 const defaultImageUri = Image.resolveAssetSource(DefaultImage)?.uri;
 
@@ -206,6 +207,7 @@ export default function RenderList({
                     ? t('common.pendings')
                     : t('common.pending')
                 }`}</Text>
+                <ProgressBar percentage={getProgressItemsMainList(list.items).percentage} />
               </View>
               <Icon
                 name="chevron-right"

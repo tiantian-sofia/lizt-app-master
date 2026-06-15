@@ -26,6 +26,40 @@ export function getPendingItemsMainList(listItems: List[]) {
   return total - pending;
 }
 
+export function getProgressItems(items: Item[]): {
+  total: number;
+  done: number;
+  percentage: number;
+} {
+  let total = 0;
+  let done = 0;
+
+  items.forEach(el => {
+    total += el.quantity;
+    done += el.quantityDone || 0;
+  });
+
+  return {total, done, percentage: total === 0 ? 0 : Math.round((done / total) * 100)};
+}
+
+export function getProgressItemsMainList(listItems: List[]): {
+  total: number;
+  done: number;
+  percentage: number;
+} {
+  let total = 0;
+  let done = 0;
+
+  listItems.forEach(mainList => {
+    mainList.items.forEach(el => {
+      total += el.quantity;
+      done += el.quantityDone || 0;
+    });
+  });
+
+  return {total, done, percentage: total === 0 ? 0 : Math.round((done / total) * 100)};
+}
+
 export function getElementById(items: MainList[], id: string) {
   return items.find(el => el.id === id);
 }

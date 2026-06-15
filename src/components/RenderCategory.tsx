@@ -4,8 +4,9 @@ import {StyleSheet} from 'react-native';
 import Icon from '@react-native-vector-icons/feather';
 import Text from './Text';
 import {Item, List} from '../redux/slices/list.slice';
-import {getPendingItems} from '../utils/items.utils';
+import {getPendingItems, getProgressItems} from '../utils/items.utils';
 import RenderItemList from './RenderItemList';
+import ProgressBar from './ProgressBar';
 import {colors} from '../theme';
 import {useDispatch, useSelector} from 'react-redux';
 import {selectTheme} from '../redux/slices/app.slice';
@@ -213,11 +214,12 @@ export default function RenderCategory({
               </View>
               <View style={styles.titleContainer}>
                 <Text size="large">{item.emoji}</Text>
-                <View>
+                <View style={{flex: 1}}>
                   <Text bold>{item.title}</Text>
                   <Text size="small">
                     {`${getPendingItems(item.items)} ${t('common.pendings')}`}
                   </Text>
+                  <ProgressBar percentage={getProgressItems(item.items).percentage} />
                 </View>
               </View>
             </View>
