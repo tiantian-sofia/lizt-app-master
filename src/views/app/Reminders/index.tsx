@@ -12,8 +12,10 @@ import {useDispatch, useSelector} from 'react-redux';
 import {
   Reminder,
   removeAll,
+  removeExpired,
   removeReminder,
   selectReminders,
+  selectExpiredCount,
 } from '../../../redux/slices/reminder.slice';
 import {useTranslation} from 'react-i18next';
 import Text from '../../../components/Text';
@@ -33,6 +35,7 @@ export default function Reminders({route}: Props) {
   const dispatch = useDispatch();
   const currentTheme = useSelector(selectTheme);
   const currentList = useSelector(selectReminders) as Reminder[];
+  const expiredCount = useSelector(selectExpiredCount);
   const [activeSelect, setActiveSelect] = useState(false);
   const [selectedLists, setSelectedLists] = useState<string[]>([]);
   const navigation = useNavigation<HomeScreenNavigationProp>();
@@ -79,6 +82,24 @@ export default function Reminders({route}: Props) {
         },
       },
     ]);
+  }
+
+  function cleanExpiredAction() {
+    Alert.alert(
+      t('common.attention'),
+      t('remindersScreen.cleanExpiredQuestion'),
+      [
+        {
+          text: t('common.cancel'),
+          onPress: () => {},
+          style: 'cancel',
+        },
+        {
+          text: t('common.delete'),
+          onPress: () => dispatch(removeExpired()),
+        },
+      ],
+    );
   }
 
   React.useEffect(() => {
@@ -132,6 +153,14 @@ export default function Reminders({route}: Props) {
             iconName="notification-clear-all">
             <>{' ' + t('remindersScreen.deleteAll')}</>
           </Button>
+          {expiredCount > 0 && (
+            <Button
+              small
+              onPress={() => cleanExpiredAction()}
+              iconName="auto-delete">
+              <>{' ' + t('remindersScreen.cleanExpired')}</>
+            </Button>
+          )}
           <Button small onPress={() => addReminder()} iconName="plus-circle">
             <>{' ' + t('remindersScreen.addReminder')}</>
           </Button>

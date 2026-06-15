@@ -20,6 +20,8 @@ import {
 import Icon from '@react-native-vector-icons/material-icons';
 import {ScrollView} from 'react-native-gesture-handler';
 import {useTranslation} from 'react-i18next';
+import {useNavigation} from '@react-navigation/native';
+import {HomeScreenNavigationProp} from '../../navigation/App';
 
 interface Props {
   visible: boolean;
@@ -33,6 +35,7 @@ export default function ReminderModal({visible, setVisible, itemId}: Props) {
   const {width, height} = useWindowDimensions();
   const currentTheme = useSelector(selectTheme);
   const dispatch = useDispatch();
+  const navigation = useNavigation<HomeScreenNavigationProp>();
 
   const styles = StyleSheet.create({
     modalContainer: {
@@ -88,7 +91,14 @@ export default function ReminderModal({visible, setVisible, itemId}: Props) {
       height: width * 0.15,
       justifyContent: 'space-between',
       alignItems: 'center',
-      paddingHorizontal: 40,
+      paddingHorizontal: 20,
+    },
+    expiredBadge: {
+      backgroundColor: '#e30006',
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 10,
+      marginTop: 8,
     },
   });
   const handleDelete = () => {
@@ -108,9 +118,23 @@ export default function ReminderModal({visible, setVisible, itemId}: Props) {
       },
     ]);
   };
+  const handleEdit = () => {
+    setVisible(false);
+    navigation.navigate('AddReminder', {
+      editing: true,
+      id: itemId,
+      windowTitle: t('remindersScreen.editReminderTitle'),
+    });
+  };
   const reminder = useMemo(() => {
     return currentList.find(el => el.id === itemId);
   }, [currentList, itemId]);
+
+  const isExpired = useMemo(() => {
+    if (!reminder) return false;
+    const d = new Date(reminder.date);
+    return d.getTime() < Date.now() && (!reminder.freq || reminder.freq === 0);
+  }, [reminder]);
 
   if (!visible || !reminder) {
     return null;
@@ -137,11 +161,33 @@ export default function ReminderModal({visible, setVisible, itemId}: Props) {
           <ScrollView>
             <View style={styles.reminderContainer}>
               <Text size="large">{reminder?.title || ''}</Text>
+              <Text size="small">
+                {new Date(reminder.date).toLocaleDateString()} -
+                {`${new Date(reminder.date)
+                  .getHours()
+                  .toString()
+                  .padStart(2, '0')}:${new Date(reminder.date)
+                  .getMinutes()
+                  .toString()
+                  .padStart(2, '0')}`}
+              </Text>
+              {isExpired && (
+                <View style={styles.expiredBadge}>
+                  <Text color="#FFF" size="small">
+                    {t('remindersScreen.expired')}
+                  </Text>
+                </View>
+              )}
             </View>
           </ScrollView>
           <View style={styles.buttonsContainer}>
             <TouchableOpacity onPress={() => setVisible(false)}>
               <Text color={colors[currentTheme].text}>{t('common.close')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={handleEdit}>
+              <Text color={colors[currentTheme].button}>
+                {t('common.edit')}
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => deleteListAction()}>
               <Text color={colors[currentTheme].text}>

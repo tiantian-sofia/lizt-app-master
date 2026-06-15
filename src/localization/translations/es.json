@@ -15,8 +15,12 @@
         "remindersTitle": "Recordatorios",
         "addReminder": "Crear",
         "addNewReminderTitle": "Agregar nuevo recordatorio",
+        "editReminderTitle": "Editar recordatorio",
         "noItems": "No tienes recordatorios creados",
-         "deleteAll": "Eliminar todo"
+         "deleteAll": "Eliminar todo",
+        "expired": "Expirado",
+        "cleanExpired": "Limpiar expirados",
+        "cleanExpiredQuestion": "¿Deseas eliminar todos los recordatorios expirados?"
     },
     "addReminderScreen": {
         "title": "Título",

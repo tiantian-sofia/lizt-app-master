@@ -15,8 +15,12 @@
         "remindersTitle": "Reminders",
         "addReminder": "Create",
         "addNewReminderTitle": "Add new reminder",
+        "editReminderTitle": "Edit reminder",
         "noItems": "You don't have any reminder yet",
-        "deleteAll": "Delet all"
+        "deleteAll": "Delet all",
+        "expired": "Expired",
+        "cleanExpired": "Clean expired",
+        "cleanExpiredQuestion": "Do you want to remove all expired reminders?"
     },
     "addReminderScreen": {
         "title": "Title",

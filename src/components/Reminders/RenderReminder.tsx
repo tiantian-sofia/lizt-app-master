@@ -1,6 +1,6 @@
-import React, {useState} from 'react';
+import React, {useState, useMemo} from 'react';
 import Text from '../Text';
-import {Reminder, removeReminder} from '../../redux/slices/reminder.slice';
+import {Reminder, removeReminder, isExpired} from '../../redux/slices/reminder.slice';
 import {
   Alert,
   StyleSheet,
@@ -29,6 +29,8 @@ export default function RenderReminder({reminder}: {reminder: Reminder}) {
   const {width} = useWindowDimensions();
   const dispatch = useDispatch();
 
+  const expired = useMemo(() => isExpired(reminder), [reminder]);
+
   const styles = StyleSheet.create({
     container: {
       height: 'auto',
@@ -52,10 +54,19 @@ export default function RenderReminder({reminder}: {reminder: Reminder}) {
       backgroundColor: '#d70a26',
       marginTop: 20,
     },
+    expiredBadge: {
+      backgroundColor: '#e30006',
+      paddingHorizontal: 6,
+      paddingVertical: 1,
+      borderRadius: 8,
+      marginLeft: 6,
+    },
+    expiredContainer: {
+      opacity: 0.6,
+    },
   });
   const handleDelete = () => {
     dispatch(removeReminder({id: reminder.id || ''}));
-    //dispatch(removeAll());
   };
   const deleteListAction = () => {
     Alert.alert(t('common.attention'), t('common.removeList'), [
@@ -96,14 +107,23 @@ export default function RenderReminder({reminder}: {reminder: Reminder}) {
           onPress={() => {
             setVisible(true);
           }}>
-          <View style={styles.container}>
+          <View style={[styles.container, expired && styles.expiredContainer]}>
             <Icon
-              name="notifications-active"
+              name={expired ? 'notifications-off' : 'notifications-active'}
               size={30}
-              color={colors[currentTheme].text}
+              color={expired ? '#999' : colors[currentTheme].text}
             />
             <View>
-              <Text>{reminder.title} </Text>
+              <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                <Text>{reminder.title} </Text>
+                {expired && (
+                  <View style={styles.expiredBadge}>
+                    <Text color="#FFF" size="small">
+                      {t('remindersScreen.expired')}
+                    </Text>
+                  </View>
+                )}
+              </View>
               <Text size="small">
                 {new Date(reminder.date).toLocaleDateString()} -
                 {`${new Date(reminder.date)
