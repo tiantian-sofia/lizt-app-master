@@ -94,6 +94,15 @@
         "darkMode": "Modo oscuro",
         "lightMode": "Modo claro",
         "switchSpanish": "Cambiar a inglés",
-        "bugReport": "Reportar un error"
+        "bugReport": "Reportar un error",
+        "exportData": "Exportar datos",
+        "importData": "Importar datos",
+        "exportSuccess": "Datos exportados correctamente",
+        "exportError": "Error al exportar datos",
+        "importSuccess": "Datos importados correctamente",
+        "importError": "Error al importar datos. Verifica que el archivo sea válido.",
+        "importWarning": "Esto reemplazará todos tus datos actuales (listas y recordatorios). ¿Deseas continuar?",
+        "importWarningTitle": "Sobrescribir datos",
+        "continue": "Continuar"
     }
 }

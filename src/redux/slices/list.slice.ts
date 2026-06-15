@@ -226,6 +226,9 @@ const authSlice = createSlice({
       allItems.splice(idx, 1);
       state.list = allItems;
     },
+    setAllLists: (state, action: PayloadAction<MainList[]>) => {
+      state.list = action.payload;
+    },
   },
 });
 
@@ -245,6 +248,7 @@ export const {
   addItemtoCategory,
   markElementAsDone,
   removeElementAsDone,
+  setAllLists,
 } = authSlice.actions;
 
 export const selectList = (state: SliceState) => state.listState.list;
