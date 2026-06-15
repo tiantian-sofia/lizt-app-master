@@ -9,7 +9,10 @@
         "elements": "elementos",
         "zeroSelected": "0 elementos seleccionados",
         "noItems": "No tienes listas creadas",
-        "deleteAllQuestion": "¿Deseas eliminar TODOS los elementos?"
+        "deleteAllQuestion": "¿Deseas eliminar TODOS los elementos?",
+        "searchPlaceholder": "Buscar listas, categorías, elementos...",
+        "filterPending": "Con pendientes",
+        "noResults": "No se encontraron resultados"
     },
     "remindersScreen": {
         "remindersTitle": "Recordatorios",

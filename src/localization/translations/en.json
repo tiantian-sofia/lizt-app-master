@@ -9,7 +9,10 @@
         "elements": "items",
         "zeroSelected": "0 items selected",
         "noItems": "You don't have any list yet",
-        "deleteAllQuestion": "Do you want to delete ALL items?"
+        "deleteAllQuestion": "Do you want to delete ALL items?",
+        "searchPlaceholder": "Search lists, categories, items...",
+        "filterPending": "Has pending",
+        "noResults": "No results found"
     },
     "remindersScreen": {
         "remindersTitle": "Reminders",

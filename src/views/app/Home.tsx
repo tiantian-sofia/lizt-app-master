@@ -17,13 +17,14 @@ import {useNavigation} from '@react-navigation/native';
 import {HomeScreenNavigationProp} from '../../navigation/App';
 import {
   Alert,
+  FlatList,
   StyleSheet,
   View,
   TouchableOpacity,
   useWindowDimensions,
   Appearance,
 } from 'react-native';
-import {useEffect, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import DraggableFlatList, {
   RenderItemParams,
 } from 'react-native-draggable-flatlist';
@@ -36,6 +37,8 @@ import {
 } from '../../redux/slices/app.slice';
 import {colors} from '../../theme';
 import {useTranslation} from 'react-i18next';
+import SearchBar from '../../components/SearchBar';
+import {getPendingItemsMainList} from '../../utils/items.utils';
 
 dayjs.extend(relativeTime);
 
@@ -49,6 +52,35 @@ export default function HomeScreen() {
   const currentList = useSelector(selectList) as MainList[];
   const [activeSelect, setActiveSelect] = useState(false);
   const [selectedLists, setSelectedLists] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterPending, setFilterPending] = useState(false);
+
+  const isSearchActive = searchQuery.length > 0 || filterPending;
+
+  const filteredList = useMemo(() => {
+    if (!isSearchActive) {
+      return currentList;
+    }
+    const query = searchQuery.toLowerCase();
+    return currentList.filter(mainList => {
+      if (filterPending && getPendingItemsMainList(mainList.items) === 0) {
+        return false;
+      }
+      if (query.length === 0) {
+        return true;
+      }
+      if (mainList.title.toLowerCase().includes(query)) {
+        return true;
+      }
+      return mainList.items.some(
+        category =>
+          category.title.toLowerCase().includes(query) ||
+          category.items.some(item =>
+            item.title.toLowerCase().includes(query),
+          ),
+      );
+    });
+  }, [currentList, searchQuery, filterPending, isSearchActive]);
   const addList = () => {
     navigation.navigate('AddList', {
       windowTitle: t('homeScreen.addNewListTitle'),
@@ -175,6 +207,12 @@ export default function HomeScreen() {
     <Container>
       <View style={styles.container} />
       <>{firstTime && <Stepper onFinished={onFinishStepper} />}</>
+      <SearchBar
+        query={searchQuery}
+        onChangeQuery={setSearchQuery}
+        filterPending={filterPending}
+        onToggleFilterPending={() => setFilterPending(prev => !prev)}
+      />
       <View style={styles.stylesContainerButton}>
         <Button
           transparent
@@ -224,30 +262,55 @@ export default function HomeScreen() {
           </View>
         )}
       </>
+      <>
+        {isSearchActive && filteredList.length === 0 && currentList.length > 0 && (
+          <View style={styles.noElements}>
+            <Text>{t('homeScreen.noResults')}</Text>
+          </View>
+        )}
+      </>
       <View style={styles.listContainer}>
-        <DraggableFlatList
-          data={currentList || []}
-          onDragEnd={({data}) =>
-            dispatch(
-              changeMainList({
-                items: data,
-              }),
-            )
-          }
-          keyExtractor={(item: MainList) => item.id}
-          showsVerticalScrollIndicator={false}
-          extraData={[activeSelect, selectedLists]}
-          renderItem={({item, drag, isActive}: RenderItemParams<MainList>) => (
-            <RenderList
-              adListToSelected={adListToSelected}
-              activeSelect={activeSelect}
-              selectedLists={selectedLists}
-              drag={drag}
-              isActive={isActive}
-              list={item}
-            />
-          )}
-        />
+        {isSearchActive ? (
+          <FlatList
+            data={filteredList}
+            keyExtractor={(item: MainList) => item.id}
+            showsVerticalScrollIndicator={false}
+            renderItem={({item}: {item: MainList}) => (
+              <RenderList
+                adListToSelected={adListToSelected}
+                activeSelect={activeSelect}
+                selectedLists={selectedLists}
+                drag={() => {}}
+                isActive={false}
+                list={item}
+              />
+            )}
+          />
+        ) : (
+          <DraggableFlatList
+            data={currentList || []}
+            onDragEnd={({data}) =>
+              dispatch(
+                changeMainList({
+                  items: data,
+                }),
+              )
+            }
+            keyExtractor={(item: MainList) => item.id}
+            showsVerticalScrollIndicator={false}
+            extraData={[activeSelect, selectedLists]}
+            renderItem={({item, drag, isActive}: RenderItemParams<MainList>) => (
+              <RenderList
+                adListToSelected={adListToSelected}
+                activeSelect={activeSelect}
+                selectedLists={selectedLists}
+                drag={drag}
+                isActive={isActive}
+                list={item}
+              />
+            )}
+          />
+        )}
       </View>
     </Container>
   );
