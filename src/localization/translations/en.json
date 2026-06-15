@@ -73,6 +73,7 @@
         "pending": "pending",
         "pendings": "pendings",
         "update": "Update",
+        "updateMessage": "A new app update is available",
         "check": "Check"
     },
     "welcomeModal": {

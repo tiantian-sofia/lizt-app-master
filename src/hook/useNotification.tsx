@@ -4,31 +4,34 @@ import {
 } from '@react-native-firebase/messaging';
 import {useEffect} from 'react';
 import {Alert, Linking, Platform} from 'react-native';
+import {useTranslation} from 'react-i18next';
 
 const messages = getMessaging();
 
 const APP_URL_ANDROID =
   'https://play.google.com/store/apps/details?id=com.indexceed.lizt';
-const APP_URL_IOS = '';
+// TODO: Replace with actual App Store ID once published
+const APP_URL_IOS =
+  'https://apps.apple.com/app/lizt/id000000000';
 
 export function useNotification() {
+  const {t} = useTranslation();
+
   const showUpdateModal = () => {
-    Alert.alert('Atención', 'Nueva hay una nueva actualización de la app', [
+    Alert.alert(t('common.attention'), t('common.updateMessage'), [
       {
-        text: 'Cancelar',
+        text: t('common.cancel'),
         onPress: () => {},
         style: 'cancel',
       },
       {
-        text: 'Actualizar',
+        text: t('common.update'),
         onPress: async () => {
-          const supported = await Linking.canOpenURL(
-            Platform.OS === 'android' ? APP_URL_ANDROID : APP_URL_IOS,
-          );
+          const url =
+            Platform.OS === 'android' ? APP_URL_ANDROID : APP_URL_IOS;
+          const supported = await Linking.canOpenURL(url);
           if (supported) {
-            await Linking.openURL(
-              Platform.OS === 'android' ? APP_URL_ANDROID : APP_URL_IOS,
-            );
+            await Linking.openURL(url);
           }
         },
       },
@@ -50,7 +53,7 @@ export function useNotification() {
       console.log({token});
     }
     getToken();
-  });
+  }, []);
 
   useEffect(() => {
     const unsubscribe = messages.onMessage(async remoteMessage => {
@@ -70,7 +73,9 @@ export function useNotification() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  messages.setBackgroundMessageHandler(async remoteMessage =>
-    handlenotification(remoteMessage),
-  );
+  useEffect(() => {
+    messages.setBackgroundMessageHandler(async remoteMessage =>
+      handlenotification(remoteMessage),
+    );
+  }, []);
 }

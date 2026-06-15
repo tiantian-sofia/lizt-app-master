@@ -74,6 +74,7 @@
         "pendings": "pendientes",
         "update": "Actualizar",
         "check": "Marcar",
+        "updateMessage": "Hay una nueva actualización de la app disponible",
         "minorDate" :"La fecha y hora tienen que ser mayor a la actual"
     },
     "welcomeModal": {
