@@ -98,27 +98,12 @@ const styles = StyleSheet.create({
   },
 });
 
-const defaultImages = [
-  {
-    uri: defaultImageUri,
-    title: 'General',
-  },
-  {
-    uri: Image.resolveAssetSource(CatsImage)?.uri,
-    title: 'Gatitos',
-  },
-  {
-    uri: Image.resolveAssetSource(DogsImage)?.uri,
-    title: 'Perritos',
-  },
-  {
-    uri: Image.resolveAssetSource(ShoppingImage)?.uri,
-    title: 'Viaje',
-  },
-  {
-    uri: Image.resolveAssetSource(TravelImage)?.uri,
-    title: 'Compras',
-  },
+const defaultImageSources = [
+  {uri: defaultImageUri, key: 'coverGeneral'},
+  {uri: Image.resolveAssetSource(CatsImage)?.uri, key: 'coverCats'},
+  {uri: Image.resolveAssetSource(DogsImage)?.uri, key: 'coverDogs'},
+  {uri: Image.resolveAssetSource(ShoppingImage)?.uri, key: 'coverShopping'},
+  {uri: Image.resolveAssetSource(TravelImage)?.uri, key: 'coverTravel'},
 ];
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'AddList'>;
@@ -254,9 +239,9 @@ export default function AddList({route}: Props) {
           {t('addListScreen.selectImage')}
         </Text>
         <View style={styles.iconsContainer}>
-          {defaultImages.map(image => (
+          {defaultImageSources.map(image => (
             <TouchableOpacity
-              key={image.title}
+              key={image.key}
               style={styles.iconBadge}
               onPress={() => ChangePhotoURL(image.uri)}>
               <FastImage
@@ -271,6 +256,9 @@ export default function AddList({route}: Props) {
                     : styles.iconImage
                 }
               />
+              <Text size="caption">
+                {t(`addListScreen.${image.key}`)}
+              </Text>
             </TouchableOpacity>
           ))}
         </View>

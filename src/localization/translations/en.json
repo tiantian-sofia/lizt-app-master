@@ -45,7 +45,12 @@
         "newList": "New list",
         "selectImage": "Select image",
         "addFromGallery": "Add from gallery",
-        "createList": "Create List"
+        "createList": "Create List",
+        "coverGeneral": "General",
+        "coverCats": "Kittens",
+        "coverDogs": "Puppies",
+        "coverShopping": "Shopping",
+        "coverTravel": "Travel"
     },
     "addItemModal": {
         "title": "Add Task",
