@@ -17,17 +17,21 @@ import {useNavigation} from '@react-navigation/native';
 import {HomeScreenNavigationProp} from '../../navigation/App';
 import {
   Alert,
+  FlatList,
   StyleSheet,
   View,
   TouchableOpacity,
   useWindowDimensions,
   Appearance,
 } from 'react-native';
-import {useEffect, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import DraggableFlatList, {
   RenderItemParams,
 } from 'react-native-draggable-flatlist';
 import Stepper from '../../components/Stepper';
+import SearchBar from '../../components/SearchBar';
+import SearchResultCard from '../../components/SearchResultCard';
+import {searchLists, StatusFilter} from '../../utils/search.utils';
 import {
   selectFirstTime,
   selectTheme,
@@ -49,6 +53,16 @@ export default function HomeScreen() {
   const currentList = useSelector(selectList) as MainList[];
   const [activeSelect, setActiveSelect] = useState(false);
   const [selectedLists, setSelectedLists] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+
+  const searchResults = useMemo(() => {
+    const isActive = searchQuery.trim().length > 0 || statusFilter !== 'all';
+    if (!isActive) {
+      return null;
+    }
+    return searchLists(currentList, searchQuery, statusFilter);
+  }, [currentList, searchQuery, statusFilter]);
   const addList = () => {
     navigation.navigate('AddList', {
       windowTitle: t('homeScreen.addNewListTitle'),
@@ -216,6 +230,14 @@ export default function HomeScreen() {
             )}
           </View>
         )}
+        {!activeSelect && currentList.length > 0 && (
+          <SearchBar
+            query={searchQuery}
+            onQueryChange={setSearchQuery}
+            filter={statusFilter}
+            onFilterChange={setStatusFilter}
+          />
+        )}
       </View>
       <>
         {currentList?.length === 0 && (
@@ -225,29 +247,48 @@ export default function HomeScreen() {
         )}
       </>
       <View style={styles.listContainer}>
-        <DraggableFlatList
-          data={currentList || []}
-          onDragEnd={({data}) =>
-            dispatch(
-              changeMainList({
-                items: data,
-              }),
-            )
-          }
-          keyExtractor={(item: MainList) => item.id}
-          showsVerticalScrollIndicator={false}
-          extraData={[activeSelect, selectedLists]}
-          renderItem={({item, drag, isActive}: RenderItemParams<MainList>) => (
-            <RenderList
-              adListToSelected={adListToSelected}
-              activeSelect={activeSelect}
-              selectedLists={selectedLists}
-              drag={drag}
-              isActive={isActive}
-              list={item}
-            />
-          )}
-        />
+        {searchResults === null ? (
+          <DraggableFlatList
+            data={currentList || []}
+            onDragEnd={({data}) =>
+              dispatch(
+                changeMainList({
+                  items: data,
+                }),
+              )
+            }
+            keyExtractor={(item: MainList) => item.id}
+            showsVerticalScrollIndicator={false}
+            extraData={[activeSelect, selectedLists]}
+            renderItem={({
+              item,
+              drag,
+              isActive,
+            }: RenderItemParams<MainList>) => (
+              <RenderList
+                adListToSelected={adListToSelected}
+                activeSelect={activeSelect}
+                selectedLists={selectedLists}
+                drag={drag}
+                isActive={isActive}
+                list={item}
+              />
+            )}
+          />
+        ) : searchResults.length === 0 ? (
+          <View style={styles.noElements}>
+            <Text>{t('search.noResults')}</Text>
+          </View>
+        ) : (
+          <FlatList
+            data={searchResults}
+            keyExtractor={item => item.mainList.id}
+            showsVerticalScrollIndicator={false}
+            renderItem={({item}) => (
+              <SearchResultCard result={item} query={searchQuery} />
+            )}
+          />
+        )}
       </View>
     </Container>
   );

@@ -89,6 +89,15 @@
         "reorder": "Reordena",
         "reorderDesc": "Mantén presionado un elemento para moverlo y reorganizar tus listas."
     },
+    "search": {
+        "placeholder": "Buscar listas, categorías o tareas...",
+        "noResults": "No se encontraron resultados",
+        "all": "Todas",
+        "pending": "Con pendientes",
+        "completed": "Completadas",
+        "matchCategory": "Categoría",
+        "matchItem": "Tarea"
+    },
     "settingScreen": {
         "title": "Configuración",
         "darkMode": "Modo oscuro",

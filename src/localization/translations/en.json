@@ -88,6 +88,15 @@
         "reorder": "Reorder",
         "reorderDesc": "Press and hold an item to move it and organize your lists."
     },
+    "search": {
+        "placeholder": "Search lists, categories or tasks...",
+        "noResults": "No results found",
+        "all": "All",
+        "pending": "With pending",
+        "completed": "Completed",
+        "matchCategory": "Category",
+        "matchItem": "Task"
+    },
     "settingScreen": {
         "title": "Settings",
         "darkMode": "Dark mode",
