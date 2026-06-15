@@ -32,30 +32,8 @@ function App(): React.JSX.Element {
     SplashScreen.hide();
   }, []);
 
-  notifee.onBackgroundEvent(async ({type, detail}) => {
-    if (type === EventType.DISMISSED) {
-      // Update remote API
-    }
-    if (type === EventType.PRESS) {
-      if (navigationRef.isReady()) {
-        navigationRef.navigate('Reminders', {
-          isTab: true,
-        });
-        setTimeout(() => {
-          return navigationRef.navigate('Reminders', {
-            isTab: true,
-            itemId: detail?.notification?.data?.reminderId?.toString() ?? '',
-          });
-        }, 500);
-      }
-    }
-    notifee.setBadgeCount(0);
-  });
-  notifee.onForegroundEvent(async ({type, detail}) => {
-    if (type === EventType.DISMISSED) {
-      // Update remote API
-    }
-    if (type === EventType.PRESS) {
+  useEffect(() => {
+    const handleNotificationPress = (detail: any) => {
       if (navigationRef.isReady()) {
         navigationRef.navigate('RemindersStack', {
           isTab: true,
@@ -67,9 +45,35 @@ function App(): React.JSX.Element {
           });
         }, 500);
       }
-    }
-    notifee.setBadgeCount(0);
-  });
+      notifee.setBadgeCount(0);
+    };
+
+    const unsubBackground = notifee.onBackgroundEvent(
+      async ({type, detail}) => {
+        if (type === EventType.DISMISSED) {
+          // Update remote API
+        }
+        if (type === EventType.PRESS) {
+          handleNotificationPress(detail);
+        }
+      },
+    );
+    const unsubForeground = notifee.onForegroundEvent(
+      async ({type, detail}) => {
+        if (type === EventType.DISMISSED) {
+          // Update remote API
+        }
+        if (type === EventType.PRESS) {
+          handleNotificationPress(detail);
+        }
+      },
+    );
+
+    return () => {
+      unsubBackground();
+      unsubForeground();
+    };
+  }, []);
   return (
     <GestureHandlerRootView>
       <Provider store={store}>
