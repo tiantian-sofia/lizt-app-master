@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useCallback} from 'react';
 import {Provider} from 'react-redux';
 import SplashScreen from 'react-native-splash-screen';
 import {WalkthroughProvider} from 'react-native-interactive-walkthrough';
@@ -32,44 +32,49 @@ function App(): React.JSX.Element {
     SplashScreen.hide();
   }, []);
 
-  notifee.onBackgroundEvent(async ({type, detail}) => {
-    if (type === EventType.DISMISSED) {
-      // Update remote API
+  const navigateToReminder = useCallback((reminderId?: string) => {
+    if (navigationRef.isReady()) {
+      navigationRef.navigate('RemindersStack' as never, {
+        screen: 'Reminders',
+        params: {isTab: true, itemId: reminderId ?? ''},
+      } as never);
     }
-    if (type === EventType.PRESS) {
-      if (navigationRef.isReady()) {
-        navigationRef.navigate('Reminders', {
-          isTab: true,
-        });
-        setTimeout(() => {
-          return navigationRef.navigate('Reminders', {
-            isTab: true,
-            itemId: detail?.notification?.data?.reminderId?.toString() ?? '',
-          });
-        }, 500);
-      }
-    }
-    notifee.setBadgeCount(0);
-  });
-  notifee.onForegroundEvent(async ({type, detail}) => {
-    if (type === EventType.DISMISSED) {
-      // Update remote API
-    }
-    if (type === EventType.PRESS) {
-      if (navigationRef.isReady()) {
-        navigationRef.navigate('RemindersStack', {
-          isTab: true,
-        });
-        setTimeout(() => {
-          navigationRef.navigate('Reminders', {
-            isTab: true,
-            itemId: detail?.notification?.data?.reminderId?.toString() ?? '',
-          });
-        }, 500);
-      }
-    }
-    notifee.setBadgeCount(0);
-  });
+  }, []);
+
+  useEffect(() => {
+    const unsubscribeBackground = notifee.onBackgroundEvent(
+      async ({type, detail}) => {
+        if (type === EventType.DISMISSED) {
+          // Update remote API
+        }
+        if (type === EventType.PRESS) {
+          navigateToReminder(
+            detail?.notification?.data?.reminderId?.toString(),
+          );
+        }
+        notifee.setBadgeCount(0);
+      },
+    );
+
+    const unsubscribeForeground = notifee.onForegroundEvent(
+      async ({type, detail}) => {
+        if (type === EventType.DISMISSED) {
+          // Update remote API
+        }
+        if (type === EventType.PRESS) {
+          navigateToReminder(
+            detail?.notification?.data?.reminderId?.toString(),
+          );
+        }
+        notifee.setBadgeCount(0);
+      },
+    );
+
+    return () => {
+      unsubscribeBackground();
+      unsubscribeForeground();
+    };
+  }, [navigateToReminder]);
   return (
     <GestureHandlerRootView>
       <Provider store={store}>

@@ -5,6 +5,16 @@ import notifee, {
 } from '@notifee/react-native';
 import {Reminder} from '../redux/slices/reminder.slice';
 
+const REMINDER_CHANNEL_ID = 'reminders';
+
+async function ensureReminderChannel() {
+  await notifee.createChannel({
+    id: REMINDER_CHANNEL_ID,
+    name: 'Reminders',
+    importance: AndroidImportance.HIGH,
+  });
+}
+
 export async function addNotification(
   notificationTitle: string,
   reminder: Reminder,
@@ -21,10 +31,7 @@ export async function addNotification(
     timestamp: triggerDate.getTime(),
   };
 
-  const channelId = await notifee.createChannel({
-    id: rmid,
-    name: reminder.title,
-  });
+  await ensureReminderChannel();
 
   await notifee.createTriggerNotification(
     {
@@ -36,7 +43,7 @@ export async function addNotification(
       },
       android: {
         smallIcon: 'ic_notification',
-        channelId,
+        channelId: REMINDER_CHANNEL_ID,
         importance: AndroidImportance.HIGH,
         pressAction: {
           id: 'default',

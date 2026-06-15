@@ -50,7 +50,7 @@ export function useNotification() {
       console.log({token});
     }
     getToken();
-  });
+  }, []);
 
   useEffect(() => {
     const unsubscribe = messages.onMessage(async remoteMessage => {
@@ -70,7 +70,20 @@ export function useNotification() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  messages.setBackgroundMessageHandler(async remoteMessage =>
-    handlenotification(remoteMessage),
-  );
+  // Handle app launched from killed state via notification tap
+  useEffect(() => {
+    messages.getInitialNotification().then(remoteMessage => {
+      if (remoteMessage) {
+        handlenotification(remoteMessage);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    messages.setBackgroundMessageHandler(async remoteMessage =>
+      handlenotification(remoteMessage),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 }
