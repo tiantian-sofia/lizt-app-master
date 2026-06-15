@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {combineReducers} from 'redux';
 import {persistReducer} from 'redux-persist';
 import {PersistConfig} from 'redux-persist/es/types';
+import {notificationMiddleware} from './middleware/notificationMiddleware';
 
 const reducers = combineReducers({
   authState: AuthReducer,
@@ -28,7 +29,7 @@ const store = configureStore({
   middleware: getDefaultMiddleware =>
     getDefaultMiddleware({
       serializableCheck: false,
-    }),
+    }).concat(notificationMiddleware),
 });
 
 export default store;

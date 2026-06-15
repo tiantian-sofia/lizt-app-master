@@ -1,10 +1,5 @@
 import {PayloadAction, createSlice} from '@reduxjs/toolkit';
 import uuid from 'react-native-uuid';
-import {
-  addNotification,
-  removeAllNotifications,
-  removeNotification,
-} from '../../services/notification.service';
 import {RepeatFrequency} from '@notifee/react-native';
 
 export interface Reminder {
@@ -32,32 +27,32 @@ const reminderSlice = createSlice({
   name: 'reminderState',
   initialState,
   reducers: {
-    addReminder: (
-      state,
-      action: PayloadAction<{item: Reminder; notificationTitle: string}>,
-    ) => {
-      const id = uuid.v4().toString();
-      const newItem: Reminder = {
-        id,
-        title: action.payload.item.title,
-        date: action.payload.item.date,
-        freq: action.payload.item.freq,
-      };
-      const allItems = [...state.reminders];
-      allItems.push(newItem);
-      state.reminders = allItems;
-      addNotification(action.payload.notificationTitle, newItem)
-        .then(() => console.log('notification created'))
-        .catch(e => console.log('error ', e));
+    addReminder: {
+      reducer: (
+        state,
+        action: PayloadAction<{
+          item: Reminder;
+          notificationTitle: string;
+          id: string;
+        }>,
+      ) => {
+        const newItem: Reminder = {
+          id: action.payload.id,
+          title: action.payload.item.title,
+          date: action.payload.item.date,
+          freq: action.payload.item.freq,
+        };
+        state.reminders.push(newItem);
+      },
+      prepare: (payload: {item: Reminder; notificationTitle: string}) => ({
+        payload: {...payload, id: uuid.v4().toString()},
+      }),
     },
     removeReminder: (state, action: PayloadAction<{id: string}>) => {
       if (action.payload.id) {
-        const allItems = [...state.reminders];
-        const newList = allItems.filter(el => el.id !== action.payload.id);
-        state.reminders = newList;
-        removeNotification(action.payload.id)
-          .then(() => console.log('notification removed'))
-          .catch(e => console.log('error ', e));
+        state.reminders = state.reminders.filter(
+          el => el.id !== action.payload.id,
+        );
       }
     },
     updateReminder: () => {
@@ -65,9 +60,6 @@ const reminderSlice = createSlice({
     },
     removeAll: state => {
       state.reminders = [];
-      removeAllNotifications()
-        .then(() => console.log('all removed'))
-        .catch(err => console.log({err}));
     },
   },
 });

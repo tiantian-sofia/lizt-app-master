@@ -50,7 +50,7 @@ export function useNotification() {
       console.log({token});
     }
     getToken();
-  });
+  }, []);
 
   useEffect(() => {
     const unsubscribe = messages.onMessage(async remoteMessage => {
