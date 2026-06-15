@@ -3,6 +3,7 @@ import {StyleSheet, View, Alert, Platform} from 'react-native';
 import Container from '../../../components/Container';
 import TextField from '../../../components/TextField';
 import {useDispatch, useSelector} from 'react-redux';
+import type {AppDispatch} from '../../../redux/store';
 import {useNavigation} from '@react-navigation/native';
 import DatePicker from '@react-native-community/datetimepicker';
 import NDatePicker from 'react-native-date-picker';
@@ -110,7 +111,7 @@ export default function AddReminder({route}: Props) {
   const [title, setTitle] = useState('');
   const navigation = useNavigation<AddReminderScreenNavigationProp>();
   const {editing, id} = route.params as {editing: boolean; id: string};
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const currentList = useSelector(selectReminders);
   const editItem = currentList.filter(el => el.id === id)[0];
 

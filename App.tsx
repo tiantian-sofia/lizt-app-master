@@ -25,6 +25,26 @@ enableExperimentalLayoutAnimation();
 
 export const navigationRef = createNavigationContainerRef<HomeStackParamList>();
 
+notifee.onBackgroundEvent(async ({type, detail}) => {
+  if (type === EventType.DISMISSED) {
+    // Update remote API
+  }
+  if (type === EventType.PRESS) {
+    if (navigationRef.isReady()) {
+      navigationRef.navigate('Reminders', {
+        isTab: true,
+      });
+      setTimeout(() => {
+        return navigationRef.navigate('Reminders', {
+          isTab: true,
+          itemId: detail?.notification?.data?.reminderId?.toString() ?? '',
+        });
+      }, 500);
+    }
+  }
+  notifee.setBadgeCount(0);
+});
+
 function App(): React.JSX.Element {
   useCheckPermission();
   useNotification();
@@ -32,44 +52,29 @@ function App(): React.JSX.Element {
     SplashScreen.hide();
   }, []);
 
-  notifee.onBackgroundEvent(async ({type, detail}) => {
-    if (type === EventType.DISMISSED) {
-      // Update remote API
-    }
-    if (type === EventType.PRESS) {
-      if (navigationRef.isReady()) {
-        navigationRef.navigate('Reminders', {
-          isTab: true,
-        });
-        setTimeout(() => {
-          return navigationRef.navigate('Reminders', {
-            isTab: true,
-            itemId: detail?.notification?.data?.reminderId?.toString() ?? '',
-          });
-        }, 500);
+  useEffect(() => {
+    const unsubscribe = notifee.onForegroundEvent(async ({type, detail}) => {
+      if (type === EventType.DISMISSED) {
+        // Update remote API
       }
-    }
-    notifee.setBadgeCount(0);
-  });
-  notifee.onForegroundEvent(async ({type, detail}) => {
-    if (type === EventType.DISMISSED) {
-      // Update remote API
-    }
-    if (type === EventType.PRESS) {
-      if (navigationRef.isReady()) {
-        navigationRef.navigate('RemindersStack', {
-          isTab: true,
-        });
-        setTimeout(() => {
-          navigationRef.navigate('Reminders', {
+      if (type === EventType.PRESS) {
+        if (navigationRef.isReady()) {
+          navigationRef.navigate('RemindersStack', {
             isTab: true,
-            itemId: detail?.notification?.data?.reminderId?.toString() ?? '',
           });
-        }, 500);
+          setTimeout(() => {
+            navigationRef.navigate('Reminders', {
+              isTab: true,
+              itemId: detail?.notification?.data?.reminderId?.toString() ?? '',
+            });
+          }, 500);
+        }
       }
-    }
-    notifee.setBadgeCount(0);
-  });
+      notifee.setBadgeCount(0);
+    });
+    return unsubscribe;
+  }, []);
+
   return (
     <GestureHandlerRootView>
       <Provider store={store}>

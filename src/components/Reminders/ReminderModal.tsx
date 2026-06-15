@@ -10,6 +10,7 @@ import {
 import Text from '../Text';
 import {colors} from '../../theme';
 import {useDispatch, useSelector} from 'react-redux';
+import type {AppDispatch} from '../../redux/store';
 import {selectTheme} from '../../redux/slices/app.slice';
 import {Portal} from '@gorhom/portal';
 import {
@@ -32,7 +33,7 @@ export default function ReminderModal({visible, setVisible, itemId}: Props) {
   const {t} = useTranslation();
   const {width, height} = useWindowDimensions();
   const currentTheme = useSelector(selectTheme);
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
 
   const styles = StyleSheet.create({
     modalContainer: {

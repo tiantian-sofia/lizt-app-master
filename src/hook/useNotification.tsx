@@ -11,8 +11,10 @@ const APP_URL_ANDROID =
   'https://play.google.com/store/apps/details?id=com.indexceed.lizt';
 const APP_URL_IOS = '';
 
-export function useNotification() {
-  const showUpdateModal = () => {
+function handleRemoteNotification(
+  notification: FirebaseMessagingTypes.RemoteMessage,
+) {
+  if (notification.data?.type === 'update') {
     Alert.alert('Atención', 'Nueva hay una nueva actualización de la app', [
       {
         text: 'Cancelar',
@@ -33,16 +35,14 @@ export function useNotification() {
         },
       },
     ]);
-  };
+  }
+}
 
-  const handlenotification = (
-    notification: FirebaseMessagingTypes.RemoteMessage,
-  ) => {
-    if (notification.data?.type === 'update') {
-      showUpdateModal();
-    }
-  };
+messages.setBackgroundMessageHandler(async remoteMessage =>
+  handleRemoteNotification(remoteMessage),
+);
 
+export function useNotification() {
   useEffect(() => {
     async function getToken() {
       await messages.registerDeviceForRemoteMessages();
@@ -50,27 +50,21 @@ export function useNotification() {
       console.log({token});
     }
     getToken();
-  });
+  }, []);
 
   useEffect(() => {
     const unsubscribe = messages.onMessage(async remoteMessage => {
-      handlenotification(remoteMessage);
+      handleRemoteNotification(remoteMessage);
     });
 
     return unsubscribe;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     const unsubscribe = messages.onNotificationOpenedApp(remoteMessage => {
-      handlenotification(remoteMessage);
+      handleRemoteNotification(remoteMessage);
     });
 
     return unsubscribe;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  messages.setBackgroundMessageHandler(async remoteMessage =>
-    handlenotification(remoteMessage),
-  );
 }

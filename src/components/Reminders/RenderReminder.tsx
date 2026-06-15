@@ -11,6 +11,7 @@ import {
 import {Swipeable} from 'react-native-gesture-handler';
 import {useTranslation} from 'react-i18next';
 import {useDispatch, useSelector} from 'react-redux';
+import type {AppDispatch} from '../../redux/store';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
 import relativeTime from 'dayjs/plugin/duration';
@@ -27,7 +28,7 @@ export default function RenderReminder({reminder}: {reminder: Reminder}) {
   const currentTheme = useSelector(selectTheme);
   const {t} = useTranslation();
   const {width} = useWindowDimensions();
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
 
   const styles = StyleSheet.create({
     container: {

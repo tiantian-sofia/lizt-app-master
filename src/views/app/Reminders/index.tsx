@@ -9,6 +9,7 @@ import Container from '../../../components/Container';
 import Button from '../../../components/Button';
 import {useState} from 'react';
 import {useDispatch, useSelector} from 'react-redux';
+import type {AppDispatch} from '../../../redux/store';
 import {
   Reminder,
   removeAll,
@@ -30,7 +31,7 @@ export default function Reminders({route}: Props) {
   const [visible, setVisible] = useState(false);
   const {itemId} = route.params;
   const {t} = useTranslation();
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const currentTheme = useSelector(selectTheme);
   const currentList = useSelector(selectReminders) as Reminder[];
   const [activeSelect, setActiveSelect] = useState(false);
